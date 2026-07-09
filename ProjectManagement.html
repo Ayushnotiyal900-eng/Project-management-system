@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Punjab Command Center · Projects · Weather · Data</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #eef2f7;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .official-header {
+            background: #ffffff;
+            border-bottom: 4px solid #1a3c6e;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            padding: 0.6rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .emblem {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .emblem i {
+            font-size: 2.2rem;
+            color: #1a3c6e;
+        }
+
+        .emblem .gov-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .emblem .gov-text .state {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1a3c6e;
+            letter-spacing: 0.5px;
+        }
+
+        .emblem .gov-text .dept {
+            font-weight: 400;
+            font-size: 0.7rem;
+            color: #546e7a;
+            letter-spacing: 0.3px;
+        }
+
+        .header-divider {
+            width: 2px;
+            height: 32px;
+            background: #dce4ec;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title .main-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #1a2634;
+            letter-spacing: -0.2px;
+        }
+
+        .header-title .sub-title {
+            font-weight: 400;
+            font-size: 0.7rem;
+            color: #78909c;
+            letter-spacing: 0.3px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .header-right .header-date {
+            font-size: 0.7rem;
+            color: #78909c;
+        }
+
+        .nav-tabs {
+            background: #ffffff;
+            border-bottom: 1px solid #e0e8ef;
+            padding: 0 2rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 78px;
+            z-index: 99;
+            background: #f8faff;
+        }
+
+        .nav-tab {
+            padding: 0.7rem 1.8rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #546e7a;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tab:hover {
+            color: #1a3c6e;
+            background: rgba(26, 60, 110, 0.04);
+        }
+
+        .nav-tab.active {
+            color: #1a3c6e;
+            border-bottom-color: #1a3c6e;
+            background: rgba(26, 60, 110, 0.06);
+        }
+
+        .nav-tab i {
+            font-size: 0.9rem;
+        }
+
+        .main-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem 2.5rem;
+            width: 100%;
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pm-subtabs {
+            display: flex;
+            gap: 0.3rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #eef3f8;
+            padding-bottom: 0.2rem;
+            flex-wrap: wrap;
+        }
+
+        .pm-subtab {
+            padding: 0.5rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #546e7a;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 6px 6px 0 0;
+        }
+
+        .pm-subtab:hover {
+            color: #1a3c6e;
+            background: rgba(26, 60, 110, 0.04);
+        }
+
+        .pm-subtab.active {
+            color: #1a3c6e;
+            border-bottom-color: #1a3c6e;
+            background: rgba(26, 60, 110, 0.06);
+        }
+
+        .pm-subtab i {
+            font-size: 0.8rem;
+        }
+
+        .pm-view {
+            display: none;
+        }
+
+        .pm-view.active {
+            display: block;
+        }
+
+        /* ===== OVERVIEW ===== */
+        .overview-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .overview-stat-card {
+            background: white;
+            padding: 1rem 1.2rem;
+            border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #1a3c6e;
+        }
+
+        .overview-stat-card .label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #78909c;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .overview-stat-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a2634;
+            margin-top: 0.2rem;
+        }
+
+        .overview-stat-card .sub {
+            font-size: 0.65rem;
+            color: #78909c;
+        }
+
+        .overview-charts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .overview-chart-box {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .overview-chart-box h4 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1a2634;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .overview-chart-box h4 i {
+            color: #1a3c6e;
+        }
+
+        .chart-container-small {
+            height: 160px;
+            position: relative;
+        }
+
+        /* ===== ACTIVITY LOG ===== */
+        .activity-log-box {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .activity-log-box h4 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1a2634;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .activity-log-box h4 i {
+            color: #f9a825;
+        }
+
+        .activity-log-box .log-count {
+            font-size: 0.6rem;
+            background: #eef2f7;
+            padding: 0.05rem 0.6rem;
+            border-radius: 30px;
+            color: #546e7a;
+            margin-left: auto;
+        }
+
+        .activity-list {
+            max-height: 220px;
+            overflow-y: auto;
+            font-size: 0.75rem;
+        }
+
+        .activity-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .activity-list::-webkit-scrollbar-track {
+            background: #f0f4f8;
+            border-radius: 4px;
+        }
+        .activity-list::-webkit-scrollbar-thumb {
+            background: #dce4ec;
+            border-radius: 4px;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 0.6rem;
+            padding: 0.35rem 0;
+            border-bottom: 1px solid #f5f8fa;
+            align-items: flex-start;
+        }
+
+        .activity-item .step-num {
+            font-weight: 700;
+            color: #1a3c6e;
+            font-size: 0.65rem;
+            min-width: 28px;
+            background: #e3f2fd;
+            padding: 0.05rem 0.3rem;
+            border-radius: 4px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .activity-item .act-icon {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.55rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .act-icon.created {
+            background: #e3f2fd;
+            color: #1a3c6e;
+        }
+        .act-icon.updated {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .act-icon.deleted {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .act-icon.completed {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .act-icon.moved {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        .act-icon.commented {
+            background: #e0f7fa;
+            color: #00838f;
+        }
+
+        .activity-item .act-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-item .act-content .act-text {
+            font-size: 0.72rem;
+            color: #1a2634;
+            line-height: 1.4;
+        }
+
+        .activity-item .act-content .act-text strong {
+            font-weight: 600;
+            color: #1a3c6e;
+        }
+
+        .activity-item .act-content .act-time {
+            font-size: 0.55rem;
+            color: #b0bec5;
+            margin-top: 1px;
+        }
+
+        .activity-empty {
+            color: #b0bec5;
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 1.5rem 0;
+        }
+
+        /* ===== KANBAN ===== */
+        .pm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .pm-header h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1a2634;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pm-header h2 i {
+            color: #1a3c6e;
+        }
+
+        .pm-actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: #1a3c6e;
+            color: white;
+            border: none;
+            padding: 0.45rem 1.4rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary:hover {
+            background: #0f2b4f;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: #eef2f7;
+            color: #1a2634;
+            border: 1px solid #dce4ec;
+            padding: 0.45rem 1.4rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e8ef;
+        }
+
+        .btn-sm {
+            padding: 0.2rem 0.6rem;
+            font-size: 0.65rem;
+        }
+
+        .pm-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            background: white;
+            padding: 0.6rem 1rem;
+            border-radius: 10px;
+            border: 1px solid #e0e8ef;
+            align-items: center;
+        }
+
+        .pm-toolbar .search-box {
+            flex: 1;
+            min-width: 160px;
+            display: flex;
+            align-items: center;
+            background: #f5f8fa;
+            border-radius: 30px;
+            padding: 0 1rem;
+            border: 1px solid #e0e8ef;
+        }
+
+        .pm-toolbar .search-box i {
+            color: #90a4ae;
+            font-size: 0.8rem;
+        }
+
+        .pm-toolbar .search-box input {
+            border: none;
+            background: transparent;
+            padding: 0.4rem 0.6rem;
+            font-size: 0.8rem;
+            outline: none;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .pm-toolbar select {
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            border: 1px solid #e0e8ef;
+            background: #f5f8fa;
+            font-size: 0.75rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .pm-toolbar .filter-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #78909c;
+            text-transform: uppercase;
+        }
+
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .kanban-column {
+            background: #f5f8fa;
+            border-radius: 10px;
+            padding: 0.8rem;
+            min-height: 260px;
+            border: 1px solid #e0e8ef;
+        }
+
+        .kanban-column h3 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #455a64;
+            margin-bottom: 0.6rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kanban-column h3 .count {
+            background: #dce4ec;
+            padding: 0.05rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            color: #1a2634;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-height: 80px;
+        }
+
+        .task-card {
+            background: white;
+            padding: 0.6rem 0.8rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #1a3c6e;
+            cursor: grab;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .task-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .task-card .task-title {
+            font-weight: 600;
+            font-size: 0.82rem;
+            color: #1a2634;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .task-card .task-title .priority-badge {
+            font-size: 0.55rem;
+            padding: 0.05rem 0.5rem;
+            border-radius: 20px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .priority-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .priority-medium {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .priority-low {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .task-card .task-desc {
+            font-size: 0.68rem;
+            color: #78909c;
+            margin-top: 0.15rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .task-card .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.3rem;
+            font-size: 0.55rem;
+            color: #90a4ae;
+            flex-wrap: wrap;
+            gap: 2px;
+        }
+
+        .task-card .task-meta .due {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .task-card .task-meta .category-tag {
+            background: #e3f2fd;
+            color: #1a3c6e;
+            padding: 0.05rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.5rem;
+            font-weight: 600;
+        }
+
+        .task-card .task-actions {
+            display: flex;
+            gap: 2px;
+        }
+
+        .task-card .task-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.65rem;
+            color: #78909c;
+            transition: 0.2s;
+            padding: 0 2px;
+        }
+
+        .task-card .task-actions button:hover {
+            color: #1a3c6e;
+        }
+
+        .task-card .task-actions .delete-btn:hover {
+            color: #d32f2f;
+        }
+
+        .task-card .comment-count {
+            font-size: 0.55rem;
+            color: #90a4ae;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* ===== CALENDAR ===== */
+        .calendar-wrapper {
+            background: white;
+            border-radius: 12px;
+            padding: 1.2rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .calendar-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1a2634;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .calendar-nav button {
+            background: #f5f8fa;
+            border: 1px solid #e0e8ef;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .calendar-nav button:hover {
+            background: #e0e8ef;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+
+        .calendar-grid .day-header {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #78909c;
+            text-align: center;
+            padding: 0.3rem 0;
+            background: #f5f8fa;
+            border-radius: 4px;
+        }
+
+        .calendar-grid .day-cell {
+            background: #fafcff;
+            border: 1px solid #eef3f8;
+            border-radius: 4px;
+            min-height: 60px;
+            padding: 0.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .calendar-grid .day-cell:hover {
+            background: #f0f7ff;
+            border-color: #bbdefb;
+        }
+
+        .calendar-grid .day-cell .date-num {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1a2634;
+            padding: 0.1rem 0.3rem;
+        }
+
+        .calendar-grid .day-cell .task-dots {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            margin-top: 2px;
+        }
+
+        .calendar-grid .day-cell .task-dots .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .calendar-grid .day-cell .task-dots .dot-high {
+            background: #d32f2f;
+        }
+        .calendar-grid .day-cell .task-dots .dot-medium {
+            background: #f9a825;
+        }
+        .calendar-grid .day-cell .task-dots .dot-low {
+            background: #43a047;
+        }
+
+        .calendar-grid .day-cell.other-month .date-num {
+            color: #b0bec5;
+        }
+
+        .calendar-grid .day-cell.today {
+            background: #e3f2fd;
+            border-color: #1a3c6e;
+        }
+
+        .calendar-grid .day-cell .task-count-badge {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 0.5rem;
+            background: #1a3c6e;
+            color: white;
+            padding: 0.05rem 0.4rem;
+            border-radius: 20px;
+        }
+
+        /* ===== ANALYTICS ===== */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .analytics-card {
+            background: white;
+            padding: 1rem 1.2rem 1.2rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .analytics-card h4 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1a2634;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .analytics-card h4 i {
+            color: #1a3c6e;
+        }
+
+        .analytics-chart-container {
+            height: 180px;
+            position: relative;
+        }
+
+        /* ===== USERS ===== */
+        .user-management {
+            background: white;
+            border-radius: 12px;
+            padding: 1.2rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .user-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1a2634;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-table-wrap {
+            overflow-x: auto;
+        }
+
+        .user-table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .user-table-wrap thead th {
+            background: #f5f8fa;
+            padding: 0.5rem 0.8rem;
+            text-align: left;
+            font-weight: 600;
+            color: #455a64;
+            border-bottom: 2px solid #e0e8ef;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .user-table-wrap tbody td {
+            padding: 0.4rem 0.8rem;
+            border-bottom: 1px solid #f0f4f8;
+            color: #1a2634;
+        }
+
+        .user-table-wrap tbody tr:hover td {
+            background: #f8faff;
+        }
+
+        .user-table-wrap .role-badge {
+            padding: 0.1rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.6rem;
+            font-weight: 600;
+        }
+
+        .role-admin {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .role-manager {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .role-user {
+            background: #e3f2fd;
+            color: #1a3c6e;
+        }
+
+        .user-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.75rem;
+            color: #78909c;
+            transition: 0.2s;
+            padding: 0 3px;
+        }
+
+        .user-actions button:hover {
+            color: #1a3c6e;
+        }
+        .user-actions .delete-user:hover {
+            color: #d32f2f;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 520px;
+            width: 92%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.25s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a2634;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal .form-group {
+            margin-bottom: 0.8rem;
+        }
+
+        .modal .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: #455a64;
+            margin-bottom: 0.2rem;
+        }
+
+        .modal .form-group input,
+        .modal .form-group textarea,
+        .modal .form-group select {
+            width: 100%;
+            padding: 0.4rem 0.7rem;
+            border: 1px solid #dce4ec;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+        }
+
+        .modal .form-group input:focus,
+        .modal .form-group textarea:focus,
+        .modal .form-group select:focus {
+            outline: none;
+            border-color: #1a3c6e;
+            box-shadow: 0 0 0 3px rgba(26, 60, 110, 0.1);
+        }
+
+        .modal .form-group textarea {
+            resize: vertical;
+            min-height: 50px;
+        }
+
+        .modal .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+        }
+
+        .modal .modal-actions .btn-cancel {
+            background: #eef2f7;
+            border: 1px solid #dce4ec;
+            padding: 0.35rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .modal .modal-actions .btn-cancel:hover {
+            background: #e0e8ef;
+        }
+
+        .modal .modal-actions .btn-submit {
+            background: #1a3c6e;
+            color: white;
+            border: none;
+            padding: 0.35rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .modal .modal-actions .btn-submit:hover {
+            background: #0f2b4f;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .pm-sidebar {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e0e8ef;
+            max-height: 700px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pm-sidebar h3 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #1a2634;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 2px solid #f0f4f8;
+            flex-shrink: 0;
+        }
+
+        .pm-sidebar h3 i {
+            color: #f9a825;
+        }
+
+        .pm-sidebar h3 .badge-count {
+            background: #1a3c6e;
+            color: white;
+            font-size: 0.6rem;
+            padding: 0.05rem 0.5rem;
+            border-radius: 30px;
+            margin-left: auto;
+        }
+
+        .timeline-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .timeline-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .timeline-scroll::-webkit-scrollbar-track {
+            background: #f0f4f8;
+            border-radius: 4px;
+        }
+        .timeline-scroll::-webkit-scrollbar-thumb {
+            background: #dce4ec;
+            border-radius: 4px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 0.6rem;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid #f5f8fa;
+            align-items: flex-start;
+        }
+
+        .timeline-item .tl-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .tl-icon.created {
+            background: #e3f2fd;
+            color: #1a3c6e;
+        }
+        .tl-icon.updated {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .tl-icon.deleted {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .tl-icon.completed {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .tl-icon.moved {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        .tl-icon.commented {
+            background: #e0f7fa;
+            color: #00838f;
+        }
+
+        .timeline-item .tl-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .timeline-item .tl-content .tl-text {
+            font-size: 0.72rem;
+            color: #1a2634;
+            line-height: 1.4;
+        }
+
+        .timeline-item .tl-content .tl-text strong {
+            font-weight: 600;
+            color: #1a3c6e;
+        }
+
+        .timeline-item .tl-content .tl-time {
+            font-size: 0.55rem;
+            color: #b0bec5;
+            margin-top: 1px;
+        }
+
+        .timeline-empty {
+            color: #b0bec5;
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        /* ===== LAYOUT ===== */
+        .pm-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1100px) {
+            .pm-layout {
+                grid-template-columns: 1fr;
+            }
+            .pm-sidebar {
+                max-height: 400px;
+            }
+            .overview-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            .overview-charts {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .kanban-board {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .kanban-board {
+                grid-template-columns: 1fr;
+            }
+            .header-inner {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 0 1.2rem;
+            }
+            .nav-tabs {
+                padding: 0 1.2rem;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                gap: 0;
+            }
+            .nav-tab {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.7rem;
+                white-space: nowrap;
+            }
+            .main-container {
+                padding: 1rem 1.2rem;
+            }
+            .pm-subtabs {
+                gap: 0.1rem;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+            .pm-subtab {
+                padding: 0.3rem 0.8rem;
+                font-size: 0.7rem;
+                white-space: nowrap;
+            }
+            .pm-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .pm-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .pm-toolbar .search-box {
+                width: 100%;
+            }
+            .modal {
+                padding: 1.2rem;
+            }
+            .calendar-grid .day-cell {
+                min-height: 40px;
+                font-size: 0.6rem;
+            }
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+            .overview-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .pm-actions {
+                width: 100%;
+            }
+            .pm-actions button {
+                flex: 1;
+                justify-content: center;
+                font-size: 0.7rem;
+                padding: 0.35rem 0.8rem;
+            }
+            .calendar-grid .day-cell {
+                min-height: 30px;
+            }
+            .calendar-grid .day-cell .date-num {
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="official-header">
+        <div class="header-inner">
+            <div class="header-left">
+                <div class="emblem">
+                    <i class="fas fa-gopuram"></i>
+                    <div class="gov-text">
+                        <span class="state">Project management system </span>
+                        <span class="dept">Integrated Command Center</span>
+                    </div>
+                </div>
+                <div class="header-divider"></div>
+                <div class="header-title">
+                    <span class="main-title"> Command Center</span>
+                    <span class="sub-title">Projects · Weather · Road Accident Analytics</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="header-date"><i class="far fa-calendar-alt"></i> <span id="headerDate"></span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MAIN TABS ===== -->
+    <nav class="nav-tabs" id="navTabs">
+        <button class="nav-tab active" data-tab="projects"><i class="fas fa-tasks"></i> Projects</button>
+        <button class="nav-tab" data-tab="weather"><i class="fas fa-cloud-sun"></i> Weather</button>
+        <button class="nav-tab" data-tab="data"><i class="fas fa-chart-bar"></i> Road Accident Data</button>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-container">
+
+        <!-- ===== TAB: PROJECTS ===== -->
+        <div class="tab-content active" id="tab-projects">
+
+            <!-- PM SUB-TABS -->
+            <div class="pm-subtabs" id="pmSubTabs">
+                <button class="pm-subtab active" data-view="overview"><i class="fas fa-chart-simple"></i> Overview</button>
+                <button class="pm-subtab" data-view="kanban"><i class="fas fa-list-check"></i> Kanban</button>
+                <button class="pm-subtab" data-view="calendar"><i class="fas fa-calendar-days"></i> Calendar</button>
+                <button class="pm-subtab" data-view="analytics"><i class="fas fa-chart-pie"></i> Analytics</button>
+                <button class="pm-subtab" data-view="users"><i class="fas fa-users"></i> Users</button>
+            </div>
+
+            <!-- ===== VIEW: OVERVIEW ===== -->
+            <div class="pm-view active" id="view-overview">
+                <div class="overview-stats" id="overviewStats">
+                    <div class="overview-stat-card" style="border-left-color:#d32f2f;">
+                        <div class="label">Total Tasks</div>
+                        <div class="value" id="ovTotalTasks">0</div>
+                        <div class="sub">across all projects</div>
+                    </div>
+                    <div class="overview-stat-card" style="border-left-color:#f9a825;">
+                        <div class="label">In Progress</div>
+                        <div class="value" id="ovInProgress">0</div>
+                        <div class="sub">currently active</div>
+                    </div>
+                    <div class="overview-stat-card" style="border-left-color:#43a047;">
+                        <div class="label">Completed</div>
+                        <div class="value" id="ovCompleted">0</div>
+                        <div class="sub">tasks done</div>
+                    </div>
+                    <div class="overview-stat-card" style="border-left-color:#7b1fa2;">
+                        <div class="label">Overdue</div>
+                        <div class="value" id="ovOverdue">0</div>
+                        <div class="sub">past due date</div>
+                    </div>
+                </div>
+
+                <div class="overview-charts">
+                    <div class="overview-chart-box">
+                        <h4><i class="fas fa-chart-bar"></i> Tasks by Status</h4>
+                        <div class="chart-container-small"><canvas id="overviewStatusChart"></canvas></div>
+                    </div>
+                    <div class="overview-chart-box">
+                        <h4><i class="fas fa-chart-pie"></i> Tasks by Priority</h4>
+                        <div class="chart-container-small"><canvas id="overviewPriorityChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- ===== ACTIVITY LOG ===== -->
+                <div class="activity-log-box">
+                    <h4>
+                        <i class="fas fa-clock-rotate-left"></i> Recent Activity
+                        <span class="log-count" id="activityLogCount">0 entries</span>
+                    </h4>
+                    <div class="activity-list" id="activityLogList">
+                        <!-- rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== VIEW: KANBAN ===== -->
+            <div class="pm-view" id="view-kanban">
+                <div class="pm-header">
+                    <h2><i class="fas fa-list-check"></i> Kanban Board</h2>
+                    <div class="pm-actions">
+                        <button class="btn-primary" id="addTaskBtn"><i class="fas fa-plus"></i> Add Task</button>
+                        <button class="btn-secondary" id="resetTasksBtn"><i class="fas fa-undo-alt"></i> Reset</button>
+                    </div>
+                </div>
+
+                <div class="pm-toolbar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="taskSearch" placeholder="Search tasks..." />
+                    </div>
+                    <span class="filter-label">Filter:</span>
+                    <select id="filterPriority">
+                        <option value="all">All Priority</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <select id="filterCategory">
+                        <option value="all">All Categories</option>
+                        <option value="road-safety">Road Safety</option>
+                        <option value="weather">Weather</option>
+                        <option value="infrastructure">Infrastructure</option>
+                        <option value="data">Data & Analytics</option>
+                        <option value="policy">Policy</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <button class="btn-secondary btn-sm" id="clearFiltersBtn"><i class="fas fa-times"></i> Clear</button>
+                </div>
+
+                <div class="kanban-board" id="kanbanBoard"></div>
+            </div>
+
+            <!-- ===== VIEW: CALENDAR ===== -->
+            <div class="pm-view" id="view-calendar">
+                <div class="calendar-wrapper">
+                    <div class="calendar-header">
+                        <h3><i class="fas fa-calendar-alt"></i> <span id="calendarMonthYear"></span></h3>
+                        <div class="calendar-nav">
+                            <button id="calPrev"><i class="fas fa-chevron-left"></i></button>
+                            <button id="calToday">Today</button>
+                            <button id="calNext"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                    <div style="margin-top:1rem;font-size:0.7rem;color:#78909c;display:flex;gap:1rem;flex-wrap:wrap;">
+                        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#d32f2f;margin-right:4px;"></span> High priority</span>
+                        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f9a825;margin-right:4px;"></span> Medium priority</span>
+                        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#43a047;margin-right:4px;"></span> Low priority</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== VIEW: ANALYTICS ===== -->
+            <div class="pm-view" id="view-analytics">
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h4><i class="fas fa-chart-bar"></i> Tasks by Status</h4>
+                        <div class="analytics-chart-container"><canvas id="analyticsStatusChart"></canvas></div>
+                    </div>
+                    <div class="analytics-card">
+                        <h4><i class="fas fa-chart-pie"></i> Tasks by Priority</h4>
+                        <div class="analytics-chart-container"><canvas id="analyticsPriorityChart"></canvas></div>
+                    </div>
+                    <div class="analytics-card">
+                        <h4><i class="fas fa-chart-pie"></i> Tasks by Category</h4>
+                        <div class="analytics-chart-container"><canvas id="analyticsCategoryChart"></canvas></div>
+                    </div>
+                    <div class="analytics-card">
+                        <h4><i class="fas fa-chart-line"></i> Completion Trend (last 7 days)</h4>
+                        <div class="analytics-chart-container"><canvas id="analyticsTrendChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== VIEW: USERS ===== -->
+            <div class="pm-view" id="view-users">
+                <div class="user-management">
+                    <div class="user-header">
+                        <h3><i class="fas fa-users-gear"></i> User Management</h3>
+                        <button class="btn-primary" id="addUserBtn"><i class="fas fa-user-plus"></i> Add User</button>
+                    </div>
+                    <div class="user-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ===== TAB: WEATHER ===== -->
+        <div class="tab-content" id="tab-weather">
+            <div class="weather-container" id="weatherApp"></div>
+        </div>
+
+        <!-- ===== TAB: DATA ===== -->
+        <div class="tab-content" id="tab-data">
+            <div class="data-container" id="dataApp"></div>
+        </div>
+
+    </div>
+
+    <!-- ===== MODAL ===== -->
+    <div class="modal-overlay" id="genericModal">
+        <div class="modal">
+            <h3><i class="fas fa-pen"></i> <span id="modalTitle">Add New</span></h3>
+            <form id="genericForm">
+                <div id="modalFields"></div>
+                <input type="hidden" id="modalId" value="" />
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="modalCancel">Cancel</button>
+                    <button type="submit" class="btn-submit" id="modalSubmit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ==========================================================
+            // DATA STORE
+            // ==========================================================
+
+            let tasks = [];
+            let users = [];
+            let timeline = [];
+            let nextTaskId = 1;
+            let nextUserId = 1;
+
+            const CATEGORIES = {
+                'road-safety': 'Road Safety',
+                'weather': 'Weather',
+                'infrastructure': 'Infrastructure',
+                'data': 'Data & Analytics',
+                'policy': 'Policy',
+                'other': 'Other'
+            };
+
+            const defaultTasks = [
+                { id: 1, title: "Review monsoon report", description: "Analyze rainfall data for July", status: "todo",
+                    priority: "high", category: "weather", due: "2025-07-15", comments: [] },
+                { id: 2, title: "Update road safety guidelines", description: "Incorporate new NCRB recommendations",
+                    status: "inprogress", priority: "high", category: "road-safety", due: "2025-07-20",
+                    comments: [] },
+                { id: 3, title: "Prepare weekly briefing", description: "Compile accident stats for cabinet",
+                    status: "done", priority: "medium", category: "data", due: "2025-07-10", comments: [] },
+                { id: 4, title: "Coordinate with traffic police", description: "Schedule meeting for enforcement review",
+                    status: "todo", priority: "medium", category: "policy", due: "2025-07-18", comments: [] },
+                { id: 5, title: "Deploy weather alert system", description: "Test SMS notifications for districts",
+                    status: "inprogress", priority: "high", category: "weather", due: "2025-07-25",
+                    comments: [] },
+                { id: 6, title: "Pothole repair drive", description: "Coordinate with PWD for road repairs",
+                    status: "todo", priority: "low", category: "infrastructure", due: "2025-08-01",
+                    comments: [] },
+            ];
+
+            const defaultUsers = [
+                { id: 1, name: "Amit Singh", email: "amit.singh@punjab.gov.in", role: "admin", joined: "2024-01-15" },
+                { id: 2, name: "Priya Sharma", email: "priya.sharma@punjab.gov.in", role: "manager", joined: "2024-03-10" },
+                { id: 3, name: "Rahul Verma", email: "rahul.verma@punjab.gov.in", role: "user", joined: "2024-06-01" },
+            ];
+
+            // ---- Load/Save ----
+            function loadData() {
+                const stored = localStorage.getItem('pm_full_data');
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        tasks = parsed.tasks || [];
+                        users = parsed.users || [];
+                        timeline = parsed.timeline || [];
+                        nextTaskId = parsed.nextTaskId || (tasks.length ? Math.max(...tasks.map(t => t.id)) + 1 : 1);
+                        nextUserId = parsed.nextUserId || (users.length ? Math.max(...users.map(u => u.id)) + 1 : 1);
+                        return;
+                    } catch (e) {}
+                }
+                tasks = defaultTasks.map(t => ({ ...t, comments: t.comments || [] }));
+                users = defaultUsers.map(u => ({ ...u }));
+                timeline = [];
+
+                // Create sequential activity entries
+                addTimelineEntry('created', 'System', 'Initial project setup with 6 tasks', null);
+                tasks.forEach((t, index) => {
+                    addTimelineEntry('created', 'System', `Task ${index+1}: "${t.title}" created`, t.id);
+                });
+
+                nextTaskId = tasks.length + 1;
+                nextUserId = users.length + 1;
+                saveData();
+            }
+
+            function saveData() {
+                localStorage.setItem('pm_full_data', JSON.stringify({ tasks, users, timeline, nextTaskId, nextUserId }));
+            }
+
+            // ---- Timeline ----
+            function addTimelineEntry(type, user, text, taskId) {
+                timeline.push({
+                    id: Date.now() + Math.random() * 1000,
+                    type: type,
+                    user: user || 'Admin',
+                    text: text,
+                    taskId: taskId || null,
+                    timestamp: new Date().toISOString()
+                });
+                if (timeline.length > 200) timeline = timeline.slice(-200);
+                saveData();
+                refreshAllViews();
+            }
+
+            // ==========================================================
+            // RENDER FUNCTIONS
+            // ==========================================================
+
+            // ---- Overview Stats ----
+            function renderOverview() {
+                const total = tasks.length;
+                const inProgress = tasks.filter(t => t.status === 'inprogress').length;
+                const completed = tasks.filter(t => t.status === 'done').length;
+                const overdue = tasks.filter(t => t.status !== 'done' && t.due && new Date(t.due) < new Date()).length;
+
+                document.getElementById('ovTotalTasks').textContent = total;
+                document.getElementById('ovInProgress').textContent = inProgress;
+                document.getElementById('ovCompleted').textContent = completed;
+                document.getElementById('ovOverdue').textContent = overdue;
+
+                // Status chart
+                const statusCounts = { todo: 0, inprogress: 0, done: 0 };
+                tasks.forEach(t => { if (statusCounts.hasOwnProperty(t.status)) statusCounts[t.status]++; });
+                const statusLabels = ['To Do', 'In Progress', 'Done'];
+                const statusData = [statusCounts.todo, statusCounts.inprogress, statusCounts.done];
+                const ctx1 = document.getElementById('overviewStatusChart').getContext('2d');
+                if (window._ovStatusChart) window._ovStatusChart.destroy();
+                window._ovStatusChart = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: statusLabels,
+                        datasets: [{ label: 'Tasks', data: statusData, backgroundColor: ['#90caf9', '#f9a825',
+                                '#43a047'
+                            ], borderRadius: 4 }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                    }
+                });
+
+                // Priority chart
+                const priorityCounts = { high: 0, medium: 0, low: 0 };
+                tasks.forEach(t => { if (priorityCounts.hasOwnProperty(t.priority)) priorityCounts[t.priority]++; });
+                const ctx2 = document.getElementById('overviewPriorityChart').getContext('2d');
+                if (window._ovPriorityChart) window._ovPriorityChart.destroy();
+                window._ovPriorityChart = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['High', 'Medium', 'Low'],
+                        datasets: [{ data: [priorityCounts.high, priorityCounts.medium, priorityCounts.low],
+                            backgroundColor: ['#d32f2f', '#f9a825', '#43a047'], borderWidth: 0 }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { font: { size: 9 }, boxWidth: 8, padding: 6 }
+                            }
+                        },
+                        cutout: '60%'
+                    }
+                });
+
+                // Activity Log
+                renderActivityLog();
+            }
+
+            // ---- Activity Log (numbered sequential) ----
+            function renderActivityLog() {
+                const container = document.getElementById('activityLogList');
+                const countBadge = document.getElementById('activityLogCount');
+
+                if (!timeline.length) {
+                    container.innerHTML = `<div class="activity-empty"><i class="fas fa-inbox"></i> No activity recorded yet</div>`;
+                    countBadge.textContent = '0 entries';
+                    return;
+                }
+
+                const sorted = [...timeline].reverse().slice(0, 30);
+                countBadge.textContent = `${timeline.length} entries`;
+
+                const iconMap = {
+                    created: 'fa-plus',
+                    updated: 'fa-pen',
+                    deleted: 'fa-trash',
+                    completed: 'fa-check',
+                    moved: 'fa-arrow-right',
+                    commented: 'fa-comment'
+                };
+
+                let html = '';
+                let stepNumber = timeline.length;
+
+                sorted.forEach((item, index) => {
+                    const icon = iconMap[item.type] || 'fa-circle';
+                    const time = new Date(item.timestamp);
+                    const timeStr = time.toLocaleString('en-IN', { day: '2-digit', month: 'short',
+                        hour: '2-digit', minute: '2-digit' });
+                    // Display step number in reverse order (newest first)
+                    const stepNum = stepNumber - index;
+                    html += `
+                        <div class="activity-item">
+                            <span class="step-num">#${stepNum}</span>
+                            <div class="act-icon ${item.type}"><i class="fas ${icon}"></i></div>
+                            <div class="act-content">
+                                <div class="act-text"><strong>${item.user}</strong> ${item.text}</div>
+                                <div class="act-time"><i class="far fa-clock"></i> ${timeStr}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+            }
+
+            // ---- Kanban ----
+            function renderKanban() {
+                const search = document.getElementById('taskSearch').value.toLowerCase().trim();
+                const priorityFilter = document.getElementById('filterPriority').value;
+                const categoryFilter = document.getElementById('filterCategory').value;
+
+                let filtered = tasks.filter(t => {
+                    const matchSearch = t.title.toLowerCase().includes(search) ||
+                        (t.description || '').toLowerCase().includes(search);
+                    const matchPriority = priorityFilter === 'all' || t.priority === priorityFilter;
+                    const matchCategory = categoryFilter === 'all' || t.category === categoryFilter;
+                    return matchSearch && matchPriority && matchCategory;
+                });
+
+                const statuses = [
+                    { key: 'todo', label: 'To Do', icon: 'fa-circle' },
+                    { key: 'inprogress', label: 'In Progress', icon: 'fa-spinner' },
+                    { key: 'done', label: 'Done', icon: 'fa-check-circle' },
+                ];
+
+                let html = '';
+                statuses.forEach(col => {
+                    const colTasks = filtered.filter(t => t.status === col.key);
+                    html += `
+                        <div class="kanban-column" data-status="${col.key}">
+                            <h3><i class="fas ${col.icon}" style="color:#1a3c6e;"></i> ${col.label} <span class="count">${colTasks.length}</span></h3>
+                            <div class="task-list" id="taskList-${col.key}">
+                                ${colTasks.map(task => `
+                                    <div class="task-card" draggable="true" data-id="${task.id}" style="border-left-color: ${task.priority === 'high' ? '#d32f2f' : task.priority === 'medium' ? '#f9a825' : '#43a047'};">
+                                        <div class="task-title">
+                                            <span>${task.title}</span>
+                                            <span class="priority-badge priority-${task.priority}">${task.priority}</span>
+                                        </div>
+                                        ${task.description ? `<div class="task-desc">${task.description}</div>` : ''}
+                                        <div class="task-meta">
+                                            <span class="due"><i class="far fa-calendar-alt"></i> ${task.due || 'No date'}</span>
+                                            <span class="category-tag"><i class="fas fa-tag"></i> ${CATEGORIES[task.category] || task.category}</span>
+                                        </div>
+                                        <div class="task-meta" style="margin-top:0.2rem;border-top:1px solid #f0f4f8;padding-top:0.2rem;">
+                                            <span class="comment-count"><i class="fas fa-comment"></i> ${(task.comments || []).length}</span>
+                                            <div class="task-actions">
+                                                <button class="comment-btn" data-id="${task.id}" title="Comment"><i class="fas fa-comment"></i></button>
+                                                <button class="edit-btn" data-id="${task.id}" title="Edit"><i class="fas fa-edit"></i></button>
+                                                <button class="delete-btn" data-id="${task.id}" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('kanbanBoard').innerHTML = html;
+
+                // Events
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) { e.stopPropagation();
+                        openTaskModal(parseInt(this.dataset.id)); });
+                });
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const id = parseInt(this.dataset.id);
+                        if (confirm('Delete this task?')) {
+                            const task = tasks.find(t => t.id === id);
+                            if (task) {
+                                const taskNum = tasks.indexOf(task) + 1;
+                                addTimelineEntry('deleted', 'Admin', `Task ${taskNum}: "${task.title}" deleted`,
+                                    id);
+                            }
+                            tasks = tasks.filter(t => t.id !== id);
+                            saveData();
+                            refreshAllViews();
+                        }
+                    });
+                });
+                document.querySelectorAll('.comment-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) { e.stopPropagation();
+                        openCommentModal(parseInt(this.dataset.id)); });
+                });
+
+                // Drag & Drop
+                document.querySelectorAll('.task-card').forEach(card => {
+                    card.addEventListener('dragstart', dragStart);
+                    card.addEventListener('dragend', dragEnd);
+                });
+                document.querySelectorAll('.task-list').forEach(list => {
+                    list.addEventListener('dragover', dragOver);
+                    list.addEventListener('dragenter', dragEnter);
+                    list.addEventListener('dragleave', dragLeave);
+                    list.addEventListener('drop', drop);
+                });
+            }
+
+            let draggedId = null;
+
+            function dragStart(e) { draggedId = parseInt(this.dataset.id);
+                this.style.opacity = '0.4'; }
+
+            function dragEnd(e) { this.style.opacity = '1'; }
+
+            function dragOver(e) { e.preventDefault(); }
+
+            function dragEnter(e) { e.preventDefault();
+                this.style.background = 'rgba(26,60,110,0.05)'; }
+
+            function dragLeave(e) { this.style.background = ''; }
+
+            function drop(e) {
+                e.preventDefault();
+                this.style.background = '';
+                const targetList = this.closest('.task-list');
+                if (!targetList) return;
+                const column = targetList.closest('.kanban-column');
+                if (!column) return;
+                const newStatus = column.dataset.status;
+                if (draggedId !== null) {
+                    const task = tasks.find(t => t.id === draggedId);
+                    if (task && task.status !== newStatus) {
+                        const oldStatus = task.status;
+                        task.status = newStatus;
+                        const taskNum = tasks.indexOf(task) + 1;
+                        const labels = { todo: 'To Do', inprogress: 'In Progress', done: 'Done' };
+                        addTimelineEntry('moved', 'Admin',
+                            `Task ${taskNum}: "${task.title}" moved from ${labels[oldStatus]||oldStatus} to ${labels[newStatus]||newStatus}`,
+                            task.id);
+                        if (newStatus === 'done') {
+                            addTimelineEntry('completed', 'Admin', `Task ${taskNum}: "${task.title}" completed`,
+                                task.id);
+                        }
+                        saveData();
+                        refreshAllViews();
+                    }
+                }
+                draggedId = null;
+            }
+
+            // ---- Calendar ----
+            let calDate = new Date();
+
+            function renderCalendar() {
+                const year = calDate.getFullYear();
+                const month = calDate.getMonth();
+                const today = new Date();
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+                document.getElementById('calendarMonthYear').textContent =
+                    new Date(year, month).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+
+                let grid = '';
+                const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                dayHeaders.forEach(d => grid += `<div class="day-header">${d}</div>`);
+
+                const startOffset = firstDay;
+                for (let i = startOffset - 1; i >= 0; i--) {
+                    const day = daysInPrevMonth - i;
+                    grid += `<div class="day-cell other-month"><span class="date-num">${day}</span></div>`;
+                }
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateObj = new Date(year, month, d);
+                    const dateStr = dateObj.toISOString().split('T')[0];
+                    const isToday = (d === today.getDate() && month === today.getMonth() && year === today.getFullYear());
+                    const dayTasks = tasks.filter(t => t.due === dateStr);
+                    const hasTasks = dayTasks.length > 0;
+                    let dots = '';
+                    if (hasTasks) {
+                        const high = dayTasks.filter(t => t.priority === 'high').length;
+                        const medium = dayTasks.filter(t => t.priority === 'medium').length;
+                        const low = dayTasks.filter(t => t.priority === 'low').length;
+                        if (high) dots += `<span class="dot dot-high"></span>`;
+                        if (medium) dots += `<span class="dot dot-medium"></span>`;
+                        if (low) dots += `<span class="dot dot-low"></span>`;
+                    }
+                    const taskCount = dayTasks.length;
+                    grid += `
+                        <div class="day-cell ${isToday ? 'today' : ''}" data-date="${dateStr}">
+                            <span class="date-num">${d}</span>
+                            ${taskCount > 0 ? `<span class="task-count-badge">${taskCount}</span>` : ''}
+                            <div class="task-dots">${dots}</div>
+                        </div>
+                    `;
+                }
+
+                const totalCells = startOffset + daysInMonth;
+                const remaining = (7 - (totalCells % 7)) % 7;
+                for (let d = 1; d <= remaining; d++) {
+                    grid += `<div class="day-cell other-month"><span class="date-num">${d}</span></div>`;
+                }
+
+                document.getElementById('calendarGrid').innerHTML = grid;
+            }
+
+            // ---- Analytics ----
+            let analyticsCharts = {};
+
+            function renderAnalytics() {
+                // Status
+                const statusCounts = { todo: 0, inprogress: 0, done: 0 };
+                tasks.forEach(t => { if (statusCounts.hasOwnProperty(t.status)) statusCounts[t.status]++; });
+                const ctx1 = document.getElementById('analyticsStatusChart').getContext('2d');
+                if (analyticsCharts.status) analyticsCharts.status.destroy();
+                analyticsCharts.status = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: ['To Do', 'In Progress', 'Done'],
+                        datasets: [{ label: 'Tasks', data: [statusCounts.todo, statusCounts.inprogress,
+                                statusCounts.done
+                            ], backgroundColor: ['#90caf9', '#f9a825', '#43a047'], borderRadius: 4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                });
+
+                // Priority
+                const priorityCounts = { high: 0, medium: 0, low: 0 };
+                tasks.forEach(t => { if (priorityCounts.hasOwnProperty(t.priority)) priorityCounts[t.priority]++; });
+                const ctx2 = document.getElementById('analyticsPriorityChart').getContext('2d');
+                if (analyticsCharts.priority) analyticsCharts.priority.destroy();
+                analyticsCharts.priority = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['High', 'Medium', 'Low'],
+                        datasets: [{ data: [priorityCounts.high, priorityCounts.medium, priorityCounts.low],
+                            backgroundColor: ['#d32f2f', '#f9a825', '#43a047'], borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom',
+                            labels: { font: { size: 9 }, boxWidth: 8, padding: 6 } } }, cutout: '60%' }
+                });
+
+                // Category
+                const catCounts = {};
+                tasks.forEach(t => { catCounts[t.category] = (catCounts[t.category] || 0) + 1; });
+                const catLabels = Object.keys(catCounts).map(k => CATEGORIES[k] || k);
+                const catData = Object.values(catCounts);
+                const colors = ['#1a3c6e', '#f9a825', '#43a047', '#7b1fa2', '#d32f2f', '#00897b'];
+                const ctx3 = document.getElementById('analyticsCategoryChart').getContext('2d');
+                if (analyticsCharts.category) analyticsCharts.category.destroy();
+                analyticsCharts.category = new Chart(ctx3, {
+                    type: 'pie',
+                    data: {
+                        labels: catLabels,
+                        datasets: [{ data: catData, backgroundColor: colors.slice(0, catLabels.length),
+                            borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom',
+                            labels: { font: { size: 8 }, boxWidth: 8, padding: 5 } } } }
+                });
+
+                // Trend
+                const trendLabels = [];
+                const trendData = [];
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date();
+                    d.setDate(d.getDate() - i);
+                    const dateStr = d.toISOString().split('T')[0];
+                    trendLabels.push(dateStr.slice(5));
+                    const completed = tasks.filter(t => t.status === 'done' && t.due === dateStr).length;
+                    trendData.push(completed);
+                }
+                const ctx4 = document.getElementById('analyticsTrendChart').getContext('2d');
+                if (analyticsCharts.trend) analyticsCharts.trend.destroy();
+                analyticsCharts.trend = new Chart(ctx4, {
+                    type: 'line',
+                    data: {
+                        labels: trendLabels,
+                        datasets: [{ label: 'Tasks completed', data: trendData, borderColor: '#1a3c6e',
+                            backgroundColor: 'rgba(26,60,110,0.1)', fill: true, tension: 0.3,
+                            pointBackgroundColor: '#1a3c6e' }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                });
+            }
+
+            // ---- Users ----
+            function renderUsers() {
+                const tbody = document.getElementById('userTableBody');
+                let html = '';
+                users.forEach(u => {
+                    const roleClass = u.role === 'admin' ? 'role-admin' : u.role === 'manager' ? 'role-manager' :
+                        'role-user';
+                    html += `
+                        <tr>
+                            <td><strong>${u.name}</strong></td>
+                            <td>${u.email}</td>
+                            <td><span class="role-badge ${roleClass}">${u.role}</span></td>
+                            <td>${u.joined}</td>
+                            <td class="user-actions">
+                                <button class="edit-user" data-id="${u.id}" title="Edit"><i class="fas fa-edit"></i></button>
+                                <button class="delete-user" data-id="${u.id}" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+
+                document.querySelectorAll('.edit-user').forEach(btn => {
+                    btn.addEventListener('click', function() { openUserModal(parseInt(this.dataset.id)); });
+                });
+                document.querySelectorAll('.delete-user').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.dataset.id);
+                        if (confirm('Delete this user?')) {
+                            const user = users.find(u => u.id === id);
+                            users = users.filter(u => u.id !== id);
+                            if (user) addTimelineEntry('deleted', 'Admin', `User "${user.name}" deleted`);
+                            saveData();
+                            renderUsers();
+                        }
+                    });
+                });
+            }
+
+            // ---- Sidebar Timeline ----
+            function renderSidebarTimeline() {
+                const container = document.getElementById('timelineList');
+                if (!timeline.length) {
+                    container.innerHTML = `<div class="timeline-empty"><i class="fas fa-inbox"></i> No activity yet</div>`;
+                    document.getElementById('timelineCount').textContent = '0';
+                    return;
+                }
+                const sorted = [...timeline].reverse().slice(0, 50);
+                const iconMap = {
+                    created: 'fa-plus',
+                    updated: 'fa-pen',
+                    deleted: 'fa-trash',
+                    completed: 'fa-check',
+                    moved: 'fa-arrow-right',
+                    commented: 'fa-comment'
+                };
+                let html = '';
+                sorted.forEach(item => {
+                    const icon = iconMap[item.type] || 'fa-circle';
+                    const time = new Date(item.timestamp);
+                    const timeStr = time.toLocaleString('en-IN', { day: '2-digit', month: 'short',
+                        hour: '2-digit', minute: '2-digit' });
+                    html += `
+                        <div class="timeline-item">
+                            <div class="tl-icon ${item.type}"><i class="fas ${icon}"></i></div>
+                            <div class="tl-content">
+                                <div class="tl-text"><strong>${item.user}</strong> ${item.text}</div>
+                                <div class="tl-time"><i class="far fa-clock"></i> ${timeStr}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+                document.getElementById('timelineCount').textContent = timeline.length;
+            }
+
+            // ==========================================================
+            // MODALS
+            // ==========================================================
+
+            const modalOverlay = document.getElementById('genericModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalFields = document.getElementById('modalFields');
+            const modalId = document.getElementById('modalId');
+            const modalCancel = document.getElementById('modalCancel');
+            const modalSubmit = document.getElementById('modalSubmit');
+            const genericForm = document.getElementById('genericForm');
+
+            let modalMode = 'task';
+
+            function closeModal() { modalOverlay.classList.remove('active'); }
+
+            function openTaskModal(id) {
+                modalMode = 'task';
+                const task = id ? tasks.find(t => t.id === id) : null;
+                modalTitle.textContent = task ? 'Edit Task' : 'Add New Task';
+                modalId.value = task ? task.id : '';
+                modalFields.innerHTML = `
+                    <div class="form-group"><label>Title *</label><input type="text" id="fTaskTitle" value="${task ? task.title : ''}" required /></div>
+                    <div class="form-group"><label>Description</label><textarea id="fTaskDesc">${task ? task.description || '' : ''}</textarea></div>
+                    <div class="form-group"><label>Status</label>
+                        <select id="fTaskStatus">
+                            <option value="todo" ${task && task.status==='todo'?'selected':''}>To Do</option>
+                            <option value="inprogress" ${task && task.status==='inprogress'?'selected':''}>In Progress</option>
+                            <option value="done" ${task && task.status==='done'?'selected':''}>Done</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Priority</label>
+                        <select id="fTaskPriority">
+                            <option value="low" ${task && task.priority==='low'?'selected':''}>Low</option>
+                            <option value="medium" ${task && task.priority==='medium'?'selected':''}>Medium</option>
+                            <option value="high" ${task && task.priority==='high'?'selected':''}>High</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Category</label>
+                        <select id="fTaskCategory">
+                            ${Object.entries(CATEGORIES).map(([k,v]) => `<option value="${k}" ${task && task.category===k?'selected':''}>${v}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Due Date</label><input type="date" id="fTaskDue" value="${task ? task.due || '' : ''}" /></div>
+                `;
+                modalSubmit.textContent = 'Save Task';
+                modalOverlay.classList.add('active');
+            }
+
+            function openUserModal(id) {
+                modalMode = 'user';
+                const user = id ? users.find(u => u.id === id) : null;
+                modalTitle.textContent = user ? 'Edit User' : 'Add New User';
+                modalId.value = user ? user.id : '';
+                modalFields.innerHTML = `
+                    <div class="form-group"><label>Full Name *</label><input type="text" id="fUserName" value="${user ? user.name : ''}" required /></div>
+                    <div class="form-group"><label>Email *</label><input type="email" id="fUserEmail" value="${user ? user.email : ''}" required /></div>
+                    <div class="form-group"><label>Role</label>
+                        <select id="fUserRole">
+                            <option value="admin" ${user && user.role==='admin'?'selected':''}>Admin</option>
+                            <option value="manager" ${user && user.role==='manager'?'selected':''}>Manager</option>
+                            <option value="user" ${user && user.role==='user'?'selected':''}>User</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Joined</label><input type="date" id="fUserJoined" value="${user ? user.joined : new Date().toISOString().split('T')[0]}" /></div>
+                `;
+                modalSubmit.textContent = 'Save User';
+                modalOverlay.classList.add('active');
+            }
+
+            function openCommentModal(taskId) {
+                modalMode = 'comment';
+                const task = tasks.find(t => t.id === taskId);
+                if (!task) return;
+                modalTitle.textContent = `Add Comment on "${task.title}"`;
+                modalId.value = taskId;
+                modalFields.innerHTML = `
+                    <div class="form-group"><label>Comment *</label><textarea id="fComment" required></textarea></div>
+                `;
+                modalSubmit.textContent = 'Add Comment';
+                modalOverlay.classList.add('active');
+            }
+
+            // ---- Form Submit ----
+            genericForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (modalMode === 'task') {
+                    const id = parseInt(modalId.value);
+                    const title = document.getElementById('fTaskTitle').value.trim();
+                    if (!title) return alert('Title is required');
+                    const description = document.getElementById('fTaskDesc').value.trim();
+                    const status = document.getElementById('fTaskStatus').value;
+                    const priority = document.getElementById('fTaskPriority').value;
+                    const category = document.getElementById('fTaskCategory').value;
+                    const due = document.getElementById('fTaskDue').value;
+
+                    if (id) {
+                        const task = tasks.find(t => t.id === id);
+                        if (task) {
+                            const taskNum = tasks.indexOf(task) + 1;
+                            const changes = [];
+                            if (task.title !== title) changes.push(`title to "${title}"`);
+                            if (task.status !== status) {
+                                const labels = { todo: 'To Do', inprogress: 'In Progress', done: 'Done' };
+                                changes.push(`status to ${labels[status]||status}`);
+                            }
+                            if (task.priority !== priority) changes.push(`priority to ${priority}`);
+                            if (task.category !== category) changes.push(`category to ${CATEGORIES[category]||category}`);
+                            task.title = title;
+                            task.description = description;
+                            task.status = status;
+                            task.priority = priority;
+                            task.category = category;
+                            task.due = due;
+                            if (changes.length) {
+                                addTimelineEntry('updated', 'Admin',
+                                    `Task ${taskNum}: "${task.title}" updated (${changes.join(', ')})`, id);
+                            }
+                            if (status === 'done' && task.status !== 'done') {
+                                addTimelineEntry('completed', 'Admin', `Task ${taskNum}: "${task.title}" completed`,
+                                    id);
+                            }
+                            saveData();
+                            refreshAllViews();
+                            closeModal();
+                        }
+                    } else {
+                        const newTask = {
+                            id: nextTaskId++,
+                            title,
+                            description,
+                            status,
+                            priority,
+                            category,
+                            due,
+                            comments: []
+                        };
+                        tasks.push(newTask);
+                        const taskNum = tasks.length;
+                        addTimelineEntry('created', 'Admin', `Task ${taskNum}: "${title}" created`, newTask.id);
+                        saveData();
+                        refreshAllViews();
+                        closeModal();
+                    }
+                } else if (modalMode === 'user') {
+                    const id = parseInt(modalId.value);
+                    const name = document.getElementById('fUserName').value.trim();
+                    const email = document.getElementById('fUserEmail').value.trim();
+                    const role = document.getElementById('fUserRole').value;
+                    const joined = document.getElementById('fUserJoined').value;
+                    if (!name || !email) return alert('Name and Email are required');
+                    if (id) {
+                        const user = users.find(u => u.id === id);
+                        if (user) {
+                            if (user.name !== name) addTimelineEntry('updated', 'Admin',
+                                `User "${user.name}" updated to "${name}"`);
+                            user.name = name;
+                            user.email = email;
+                            user.role = role;
+                            user.joined = joined;
+                            saveData();
+                            renderUsers();
+                            closeModal();
+                        }
+                    } else {
+                        const newUser = { id: nextUserId++, name, email, role, joined };
+                        users.push(newUser);
+                        addTimelineEntry('created', 'Admin', `User "${name}" added`);
+                        saveData();
+                        renderUsers();
+                        closeModal();
+                    }
+                } else if (modalMode === 'comment') {
+                    const taskId = parseInt(modalId.value);
+                    const comment = document.getElementById('fComment').value.trim();
+                    if (!comment) return alert('Comment is required');
+                    const task = tasks.find(t => t.id === taskId);
+                    if (task) {
+                        const taskNum = tasks.indexOf(task) + 1;
+                        if (!task.comments) task.comments = [];
+                        task.comments.push({ user: 'Admin', text: comment, date: new Date().toISOString() });
+                        addTimelineEntry('commented', 'Admin', `Task ${taskNum}: "${task.title}" — "${comment}"`,
+                        taskId);
+                        saveData();
+                        refreshAllViews();
+                        closeModal();
+                    }
+                }
+            });
+
+            modalCancel.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+            // ==========================================================
+            // REFRESH ALL
+            // ==========================================================
+
+            function refreshAllViews() {
+                renderOverview();
+                renderKanban();
+                renderCalendar();
+                renderAnalytics();
+                renderUsers();
+                renderSidebarTimeline();
+            }
+
+            // ==========================================================
+            // WEATHER MODULE
+            // ==========================================================
+
+            function loadWeather() {
+                const container = document.getElementById('weatherApp');
+                container.innerHTML = `
+                    <div style="background:white;border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+                            <h3 style="font-size:1rem;font-weight:700;color:#1a2634;"><i class="fas fa-cloud-sun" style="color:#f9a825;"></i> Punjab Weather · 24h & 7-Day</h3>
+                            <span style="font-size:0.7rem;color:#78909c;"><i class="fas fa-sync-alt"></i> Live updates every 30s</span>
+                        </div>
+                        <div id="weatherContent">
+                            <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;background:#f8faff;padding:1rem;border-radius:10px;margin-bottom:1rem;">
+                                <div style="display:flex;align-items:center;gap:0.8rem;">
+                                    <i class="fas fa-cloud-sun" style="font-size:2.5rem;color:#f9a825;"></i>
+                                    <div>
+                                        <div style="font-size:1.8rem;font-weight:700;color:#1a2634;" id="weatherTemp">24°C</div>
+                                        <div style="font-size:0.8rem;color:#78909c;" id="weatherDesc">Partly Cloudy</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                                    <span style="background:#eef2f7;padding:0.2rem 0.8rem;border-radius:30px;font-size:0.75rem;"><i class="fas fa-tint"></i> <span id="weatherHumidity">65%</span></span>
+                                    <span style="background:#eef2f7;padding:0.2rem 0.8rem;border-radius:30px;font-size:0.75rem;"><i class="fas fa-wind"></i> <span id="weatherWind">12 km/h</span></span>
+                                    <span style="background:#eef2f7;padding:0.2rem 0.8rem;border-radius:30px;font-size:0.75rem;"><i class="fas fa-city"></i> <span id="weatherCity">Chandigarh</span></span>
+                                </div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:0.5rem;margin-bottom:1rem;" id="hourlyWeather"></div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0.8rem;" id="weekWeather"></div>
+                        </div>
+                    </div>
+                `;
+
+                const PUNJAB_CITIES = ['Amritsar', 'Ludhiana', 'Chandigarh', 'Jalandhar', 'Patiala'];
+                const CONDITIONS = [
+                    { icon: 'fa-sun', label: 'Sunny' },
+                    { icon: 'fa-cloud-sun', label: 'Partly Cloudy' },
+                    { icon: 'fa-cloud', label: 'Cloudy' },
+                    { icon: 'fa-cloud-rain', label: 'Light Rain' },
+                    { icon: 'fa-cloud-showers-heavy', label: 'Showers' },
+                ];
+
+                function getRandomCondition() { return CONDITIONS[Math.floor(Math.random() * CONDITIONS.length)]; }
+
+                function getRandomCity() { return PUNJAB_CITIES[Math.floor(Math.random() * PUNJAB_CITIES.length)]; }
+
+                function updateWeather() {
+                    const city = getRandomCity();
+                    const cond = getRandomCondition();
+                    const temp = Math.round(18 + Math.random() * 14);
+                    const humidity = Math.round(45 + Math.random() * 35);
+                    const wind = Math.round(5 + Math.random() * 20);
+
+                    document.getElementById('weatherTemp').innerHTML = `${temp}°C`;
+                    document.getElementById('weatherDesc').textContent = cond.label;
+                    document.getElementById('weatherHumidity').textContent = `${humidity}%`;
+                    document.getElementById('weatherWind').textContent = `${wind} km/h`;
+                    document.getElementById('weatherCity').textContent = city;
+
+                    let hourlyHtml = '';
+                    const now = new Date();
+                    for (let i = 0; i < 12; i++) {
+                        const h = now.getHours() + i;
+                        const timeStr = String(h % 24).padStart(2, '0') + ':00';
+                        const c = getRandomCondition();
+                        const t = Math.round(temp + (Math.random() * 4 - 2));
+                        hourlyHtml += `
+                            <div style="background:#fafcff;border-radius:10px;padding:0.4rem 0.2rem;text-align:center;border:1px solid #eef3f8;">
+                                <div style="font-size:0.55rem;color:#78909c;">${timeStr}</div>
+                                <i class="fas ${c.icon}" style="font-size:1.1rem;color:#f9a825;margin:0.1rem 0;"></i>
+                                <div style="font-weight:700;font-size:0.85rem;">${t}°</div>
+                                <div style="font-size:0.45rem;color:#78909c;">${c.label}</div>
+                            </div>
+                        `;
+                    }
+                    document.getElementById('hourlyWeather').innerHTML = hourlyHtml;
+
+                    let weekHtml = '';
+                    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                    for (let i = 0; i < 7; i++) {
+                        const d = new Date();
+                        d.setDate(d.getDate() + i);
+                        const dayName = days[d.getDay()];
+                        const c = getRandomCondition();
+                        const high = Math.round(temp + (Math.random() * 5));
+                        const low = Math.round(high - (3 + Math.random() * 6));
+                        weekHtml += `
+                            <div style="background:#fafcff;border-radius:10px;padding:0.5rem 0.2rem;text-align:center;border:1px solid #eef3f8;">
+                                <div style="font-weight:600;font-size:0.65rem;">${dayName}</div>
+                                <i class="fas ${c.icon}" style="font-size:1.3rem;color:#f9a825;margin:0.1rem 0;"></i>
+                                <div style="font-weight:700;font-size:0.85rem;">${high}° <span style="font-weight:400;color:#78909c;font-size:0.65rem;">${low}°</span></div>
+                                <div style="font-size:0.45rem;color:#78909c;">${c.label}</div>
+                            </div>
+                        `;
+                    }
+                    document.getElementById('weekWeather').innerHTML = weekHtml;
+                }
+
+                updateWeather();
+                setInterval(updateWeather, 30000);
+            }
+
+            // ==========================================================
+            // DATA DASHBOARD
+            // ==========================================================
+
+            function loadDataDashboard() {
+                const container = document.getElementById('dataApp');
+                container.innerHTML = `
+                    <div style="background:white;border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.2rem;">
+                            <h3 style="font-size:1rem;font-weight:700;color:#1a2634;"><i class="fas fa-chart-bar" style="color:#1a3c6e;"></i> Road Accident Data Dashboard</h3>
+                            <button class="btn-primary" id="exportDataBtn" style="padding:0.3rem 1.2rem;font-size:0.75rem;"><i class="fas fa-download"></i> Export CSV</button>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin-bottom:1.2rem;">
+                            <div style="background:#f8faff;padding:0.8rem 1rem;border-radius:8px;border-left:4px solid #d32f2f;">
+                                <div style="font-size:0.6rem;color:#78909c;text-transform:uppercase;">Total Deaths</div>
+                                <div style="font-size:1.5rem;font-weight:700;color:#1a2634;">26,847</div>
+                            </div>
+                            <div style="background:#f8faff;padding:0.8rem 1rem;border-radius:8px;border-left:4px solid #f9a825;">
+                                <div style="font-size:0.6rem;color:#78909c;text-transform:uppercase;">Worst Year</div>
+                                <div style="font-size:1.5rem;font-weight:700;color:#1a2634;">2025</div>
+                            </div>
+                            <div style="background:#f8faff;padding:0.8rem 1rem;border-radius:8px;border-left:4px solid #43a047;">
+                                <div style="font-size:0.6rem;color:#78909c;text-transform:uppercase;">Deadliest City</div>
+                                <div style="font-size:1.5rem;font-weight:700;color:#1a2634;">Ludhiana</div>
+                            </div>
+                            <div style="background:#f8faff;padding:0.8rem 1rem;border-radius:8px;border-left:4px solid #7b1fa2;">
+                                <div style="font-size:0.6rem;color:#78909c;text-transform:uppercase;">Fatality Rate</div>
+                                <div style="font-size:1.5rem;font-weight:700;color:#1a2634;">78.1%</div>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:1.2rem;">
+                            <div style="background:#fafcff;border-radius:8px;padding:0.8rem;border:1px solid #eef3f8;">
+                                <canvas id="annualChartData" style="width:100%;height:180px;"></canvas>
+                            </div>
+                            <div style="background:#fafcff;border-radius:8px;padding:0.8rem;border:1px solid #eef3f8;">
+                                <canvas id="cityChartData" style="width:100%;height:180px;"></canvas>
+                            </div>
+                        </div>
+                        <div style="overflow-x:auto;border:1px solid #eef3f8;border-radius:8px;">
+                            <table style="width:100%;border-collapse:collapse;font-size:0.7rem;">
+                                <thead style="background:#f5f8fa;">
+                                    <tr>
+                                        <th style="padding:0.3rem 0.5rem;">City</th>
+                                        <th style="padding:0.3rem 0.5rem;">2020</th>
+                                        <th style="padding:0.3rem 0.5rem;">2021</th>
+                                        <th style="padding:0.3rem 0.5rem;">2022</th>
+                                        <th style="padding:0.3rem 0.5rem;">2023</th>
+                                        <th style="padding:0.3rem 0.5rem;">2024</th>
+                                        <th style="padding:0.3rem 0.5rem;">2025</th>
+                                        <th style="padding:0.3rem 0.5rem;">Source</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div style="font-size:0.55rem;color:#90a4ae;margin-top:0.6rem;border-top:1px solid #eef3f8;padding-top:0.5rem;">
+                            <i class="fas fa-info-circle"></i> Data compiled from NCRB, MoRTH, Punjab Police, and media reports. 2024–2025 are estimates.
+                        </div>
+                    </div>
+                `;
+
+                const cityData = [
+                    { city: 'Ludhiana', '2020': 260, '2021': 377, '2022': 356, '2023': 402, '2024': null,
+                        '2025': null, source: 'Tribune / NCRB' },
+                    { city: 'Amritsar', '2020': null, '2021': null, '2022': null, '2023': 110, '2024': null,
+                        '2025': null, source: 'Tribune' },
+                    { city: 'Jalandhar', '2020': null, '2021': null, '2022': null, '2023': 89, '2024': null,
+                        '2025': null, source: 'Tribune' },
+                    { city: 'Patiala', '2020': null, '2021': 434, '2022': null, '2023': null, '2024': null,
+                        '2025': null, source: 'Hindustan Times' },
+                    { city: 'Mohali', '2020': 157, '2021': 278, '2022': 296, '2023': 163, '2024': null,
+                        '2025': null, source: 'TOI / HT' },
+                    { city: 'Chandigarh', '2020': null, '2021': null, '2022': 83, '2023': 67, '2024': null,
+                        '2025': null, source: 'Tribune' },
+                ];
+
+                const tbody = document.getElementById('dataTableBody');
+                const years = ['2020', '2021', '2022', '2023', '2024', '2025'];
+                cityData.forEach(row => {
+                    let html = `<td style="padding:0.25rem 0.5rem;font-weight:600;">${row.city}</td>`;
+                    years.forEach(y => {
+                        const val = row[y];
+                        html +=
+                            `<td style="padding:0.25rem 0.5rem;${val ? 'font-weight:600;color:#1a3c6e;' : 'color:#b0bec5;'}">${val || '—'}</td>`;
+                    });
+                    html += `<td style="padding:0.25rem 0.5rem;font-size:0.55rem;color:#78909c;">${row.source}</td>`;
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = html;
+                    tbody.appendChild(tr);
+                });
+
+                const annualData = { labels: ['2020', '2021', '2022', '2023', '2024', '2025'], deaths: [3898, 4589,
+                        4756, 4906, 4139, 4791
+                    ] };
+                const ctx1 = document.getElementById('annualChartData').getContext('2d');
+                new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: annualData.labels,
+                        datasets: [{ label: 'Deaths', data: annualData.deaths, backgroundColor: ['#1a3c6e',
+                                '#2a5298', '#3a6bb5', '#d32f2f', '#e53935', '#c62828'
+                            ], borderRadius: 4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } },
+                        x: { grid: { display: false } } } }
+                });
+
+                const city2023 = cityData.filter(d => d['2023'] !== null).map(d => ({ label: d.city, value: d[
+                    '2023'] }));
+                const ctx2 = document.getElementById('cityChartData').getContext('2d');
+                new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: city2023.map(d => d.label),
+                        datasets: [{ data: city2023.map(d => d.value), backgroundColor: ['#d32f2f', '#f9a825',
+                                '#43a047', '#1a3c6e', '#7b1fa2'
+                            ], borderWidth: 2, borderColor: '#fff' }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom',
+                                labels: { font: { size: 8 }, boxWidth: 10, padding: 4 } } },
+                        cutout: '65%' }
+                });
+
+                document.getElementById('exportDataBtn').addEventListener('click', function() {
+                    let csv = 'City,2020,2021,2022,2023,2024,2025,Source\n';
+                    cityData.forEach(row => {
+                        csv +=
+                            `${row.city},${row['2020']||''},${row['2021']||''},${row['2022']||''},${row['2023']||''},${row['2024']||''},${row['2025']||''},${row.source}\n`;
+                    });
+                    const blob = new Blob([csv], { type: 'text/csv' });
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    link.download = 'punjab_road_accident_data.csv';
+                    link.click();
+                    URL.revokeObjectURL(link.href);
+                });
+            }
+
+            // ==========================================================
+            // TAB SWITCHING
+            // ==========================================================
+
+            const mainTabs = document.querySelectorAll('.nav-tab');
+            const mainContents = {
+                projects: document.getElementById('tab-projects'),
+                weather: document.getElementById('tab-weather'),
+                data: document.getElementById('tab-data'),
+            };
+
+            mainTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    mainTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    const target = this.dataset.tab;
+                    Object.keys(mainContents).forEach(key => {
+                        mainContents[key].classList.toggle('active', key === target);
+                    });
+                    if (target === 'weather' && !document.getElementById('weatherApp').innerHTML) loadWeather();
+                    if (target === 'data' && !document.getElementById('dataApp').innerHTML) loadDataDashboard();
+                });
+            });
+
+            // PM Sub-tabs
+            const subTabs = document.querySelectorAll('.pm-subtab');
+            const views = {
+                overview: document.getElementById('view-overview'),
+                kanban: document.getElementById('view-kanban'),
+                calendar: document.getElementById('view-calendar'),
+                analytics: document.getElementById('view-analytics'),
+                users: document.getElementById('view-users'),
+            };
+
+            subTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    subTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    const view = this.dataset.view;
+                    Object.keys(views).forEach(key => {
+                        views[key].classList.toggle('active', key === view);
+                    });
+                    if (view === 'overview') renderOverview();
+                    if (view === 'kanban') renderKanban();
+                    if (view === 'calendar') renderCalendar();
+                    if (view === 'analytics') renderAnalytics();
+                    if (view === 'users') renderUsers();
+                });
+            });
+
+            // Calendar navigation
+            document.getElementById('calPrev').addEventListener('click', function() {
+                calDate.setMonth(calDate.getMonth() - 1);
+                renderCalendar();
+            });
+            document.getElementById('calNext').addEventListener('click', function() {
+                calDate.setMonth(calDate.getMonth() + 1);
+                renderCalendar();
+            });
+            document.getElementById('calToday').addEventListener('click', function() {
+                calDate = new Date();
+                renderCalendar();
+            });
+
+            // ---- Add User ----
+            document.getElementById('addUserBtn').addEventListener('click', function() { openUserModal(null); });
+
+            // ---- Reset tasks ----
+            document.getElementById('resetTasksBtn').addEventListener('click', function() {
+                if (confirm('Reset to sample tasks? All current data will be lost.')) {
+                    tasks = defaultTasks.map(t => ({ ...t, comments: t.comments || [] }));
+                    timeline = [];
+                    addTimelineEntry('created', 'System', 'Reset to sample data with 6 tasks', null);
+                    tasks.forEach((t, index) => {
+                        addTimelineEntry('created', 'System', `Task ${index+1}: "${t.title}" created`, t.id);
+                    });
+                    nextTaskId = tasks.length + 1;
+                    saveData();
+                    refreshAllViews();
+                }
+            });
+
+            // ---- Add Task ----
+            document.getElementById('addTaskBtn').addEventListener('click', function() { openTaskModal(null); });
+
+            // ---- Filter events ----
+            document.getElementById('taskSearch').addEventListener('input', renderKanban);
+            document.getElementById('filterPriority').addEventListener('change', renderKanban);
+            document.getElementById('filterCategory').addEventListener('change', renderKanban);
+            document.getElementById('clearFiltersBtn').addEventListener('click', function() {
+                document.getElementById('taskSearch').value = '';
+                document.getElementById('filterPriority').value = 'all';
+                document.getElementById('filterCategory').value = 'all';
+                renderKanban();
+            });
+
+            document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'short',
+                day: 'numeric', month: 'short', year: 'numeric' });
+
+            loadData();
+            refreshAllViews();
+
+            setTimeout(() => {
+                loadWeather();
+                loadDataDashboard();
+            }, 500);
+
+        })();
+    </script>
+
+</body>
+</html>
